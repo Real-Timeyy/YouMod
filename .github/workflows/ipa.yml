@@ -194,10 +194,20 @@ jobs:
           [ "${{ inputs.minimalnav }}" = true ] && rel TributeOne/MinimalNav '*-rootless.deb' minimalnav.deb
           [ "${{ inputs.iosgridview }}" = true ] && rel TributeOne/IOSGridView '*-rootless.deb' iosgridview.deb
 
-          if ! gh release download pre-release --repo "Tonwalter888/YouMod" --pattern '*_iphoneos-arm64.deb' --output "${{ github.workspace }}/youmod.deb"; then
-            echo "::error::Nessun pacchetto youmod.deb trovato nella release pre-release di Tonwalter888/YouMod."
+          rm -rf "${{ github.workspace }}/youmod_branch"
+          git clone --quiet --depth=1 --branch pre-release https://github.com/Tonwalter888/YouMod.git "${{ github.workspace }}/youmod_branch"
+
+          youmod_deb=$(find "${{ github.workspace }}/youmod_branch" -type f -name '*_iphoneos-arm64.deb' | head -n 1)
+          if [ -z "$youmod_deb" ]; then
+            youmod_deb=$(find "${{ github.workspace }}/youmod_branch" -type f -name '*.deb' | head -n 1)
+          fi
+
+          if [ -z "$youmod_deb" ]; then
+            echo "::error::Nessun file .deb trovato nel branch pre-release di Tonwalter888/YouMod."
             exit 1
           fi
+
+          cp "$youmod_deb" "${{ github.workspace }}/youmod.deb"
 
           echo "YOUMOD_VERSION=$(dpkg-deb -f ${{ github.workspace }}/youmod.deb Version)" >> $GITHUB_ENV
           ls -l ${{ github.workspace }}/*.deb
