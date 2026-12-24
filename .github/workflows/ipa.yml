@@ -194,16 +194,10 @@ jobs:
           [ "${{ inputs.minimalnav }}" = true ] && rel TributeOne/MinimalNav '*-rootless.deb' minimalnav.deb
           [ "${{ inputs.iosgridview }}" = true ] && rel TributeOne/IOSGridView '*-rootless.deb' iosgridview.deb
 
-          asset_url=$(gh api --paginate repos/Tonwalter888/YouMod/releases --jq '[.[] | select(.draft == false and .prerelease == true) | .assets[]? | select(.name | endswith("_iphoneos-arm64.deb")) | .browser_download_url][0] // empty')
-          if [ -z "$asset_url" ]; then
-            asset_url=$(gh api --paginate repos/Tonwalter888/YouMod/releases --jq '[.[] | select(.draft == false) | .assets[]? | select(.name | endswith("_iphoneos-arm64.deb")) | .browser_download_url][0] // empty')
-          fi
-          if [ -z "$asset_url" ]; then
-            echo "::error::Nessun asset *_iphoneos-arm64.deb trovato su Tonwalter888/YouMod."
+          if ! gh release download pre-release --repo "Tonwalter888/YouMod" --pattern '*_iphoneos-arm64.deb' --output "${{ github.workspace }}/youmod.deb"; then
+            echo "::error::Nessun pacchetto youmod.deb trovato nella release pre-release di Tonwalter888/YouMod."
             exit 1
           fi
-          echo "Scarico YouMod da: $asset_url"
-          curl -fSL "$asset_url" -o "${{ github.workspace }}/youmod.deb"
 
           echo "YOUMOD_VERSION=$(dpkg-deb -f ${{ github.workspace }}/youmod.deb Version)" >> $GITHUB_ENV
           ls -l ${{ github.workspace }}/*.deb
@@ -243,3 +237,8 @@ jobs:
       - name: Job Summary - Build Complete
         run: |
           echo -e '### Building the IPA with tweaks completed! Grab it from https://github.com/${{ github.repository }}/releases' >> $GITHUB_STEP_SUMMARY
+```[cite: 1, 2]
+
+### Come capire subito se funziona
+* Sostituisci `.github/workflows/ipa.yml`, fai **Commit changes** e rilancia il workflow[cite: 2].
+* Se la build si ferma su `Nessun pacchetto youmod.deb trovato nella release pre-release...`, significa che su `Tonwalter888/YouMod` non esiste una Release con tag `pre-release` contenente il `.deb` (e in quel caso, senza compilare il tweak da sorgente su macOS/iOS, dovrai usare un URL diretto a un `.deb` aggiornato)[cite: 1, 2].
