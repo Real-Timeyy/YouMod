@@ -193,7 +193,13 @@ jobs:
           [ "${{ inputs.volboost }}" = true ] && rel irum0320/VolumeBoostYT '*_iphoneos-arm64.deb' volboostyt.deb
           [ "${{ inputs.minimalnav }}" = true ] && rel TributeOne/MinimalNav '*-rootless.deb' minimalnav.deb
           [ "${{ inputs.iosgridview }}" = true ] && rel TributeOne/IOSGridView '*-rootless.deb' iosgridview.deb
-          gh release download nightly --repo "Tonwalter888/YouMod" --pattern '*_iphoneos-arm64.deb' --output youmod.deb
+          TAG=$(gh api "repos/${{ github.repository }}/releases" --jq '[.[] | select(.prerelease == true and .draft == false)][0].tag_name // empty')
+          if [ -z "$TAG" ]; then
+            echo "::error::Nessuna pre-release trovata in ${{ github.repository }}"
+            exit 1
+          fi
+          echo "Ultima pre-release trovata: $TAG"
+          gh release download "$TAG" --repo "${{ github.repository }}" --pattern '*_iphoneos-arm64.deb' --output youmod.deb
           echo "YOUMOD_VERSION=$(dpkg-deb -f youmod.deb Version)" >> $GITHUB_ENV
           ls -l ${{ github.workspace }}/*.deb
 
