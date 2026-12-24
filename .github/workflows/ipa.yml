@@ -230,15 +230,10 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           tag_name: youmod-ipa${{ github.run_number }}
-          name: YouMod_${{ env.YT_VERSION }}_v${{ env.YOUMOD_VERSION }} (${{ github.run_number }})
-          files: YouMod_${{ env.YT_VERSION }}_v${{ env.YOUMOD_VERSION }}.ipa
+          name: "YouMod_${{ env.YT_VERSION }}_v${{ env.YOUMOD_VERSION }} (${{ github.run_number }})"
+          files: "YouMod_${{ env.YT_VERSION }}_v${{ env.YOUMOD_VERSION }}.ipa"
           draft: true
 
       - name: Job Summary - Build Complete
         run: |
-          echo -e '### Building the IPA with tweaks completed! Grab it from https://github.com/${{ github.repository }}/releases' >> $GITHUB_STEP_SUMMARY
-```[cite: 1, 2]
-
-### Come capire subito se funziona
-* Sostituisci `.github/workflows/ipa.yml`, fai **Commit changes** e rilancia il workflow[cite: 2].
-* Se la build si ferma su `Nessun pacchetto youmod.deb trovato nella release pre-release...`, significa che su `Tonwalter888/YouMod` non esiste una Release con tag `pre-release` contenente il `.deb` (e in quel caso, senza compilare il tweak da sorgente su macOS/iOS, dovrai usare un URL diretto a un `.deb` aggiornato)[cite: 1, 2].
+          printf '### Building the IPA with tweaks completed! Grab it from https://github.com/%s/releases\n' "${{ github.repository }}" >> "$GITHUB_STEP_SUMMARY"
