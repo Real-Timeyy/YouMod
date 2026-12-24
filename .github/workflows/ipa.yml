@@ -193,12 +193,18 @@ jobs:
           [ "${{ inputs.volboost }}" = true ] && rel irum0320/VolumeBoostYT '*_iphoneos-arm64.deb' volboostyt.deb
           [ "${{ inputs.minimalnav }}" = true ] && rel TributeOne/MinimalNav '*-rootless.deb' minimalnav.deb
           [ "${{ inputs.iosgridview }}" = true ] && rel TributeOne/IOSGridView '*-rootless.deb' iosgridview.deb
-          TAG=$(gh api "repos/${{ github.repository }}/releases" --jq '[.[] | select(.prerelease == true and .draft == false)][0].tag_name // empty')
+          if gh release view nightly --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            TAG=nightly
+          else
+            TAG=$(gh api "repos/${{ github.repository }}/releases" --jq '[.[] | select(.prerelease == true and .draft == false)][0].tag_name // empty')
+          fi
           if [ -z "$TAG" ]; then
-            echo "::error::Nessuna pre-release trovata in ${{ github.repository }}"
+            echo "::error::Nessuna release nightly o pre-release trovata in ${{ github.repository }}"
+            gh release list --repo "${{ github.repository }}" --limit 20
             exit 1
           fi
-          echo "Ultima pre-release trovata: $TAG"
+          echo "Release trovata: $TAG"
+          gh release view "$TAG" --repo "${{ github.repository }}"
           gh release download "$TAG" --repo "${{ github.repository }}" --pattern '*_iphoneos-arm64.deb' --output youmod.deb
           echo "YOUMOD_VERSION=$(dpkg-deb -f youmod.deb Version)" >> $GITHUB_ENV
           ls -l ${{ github.workspace }}/*.deb
